@@ -65,11 +65,11 @@ jobs:
           cd build-debian13-qt6-arm64
           cpack -G DEB \
             -D CPACK_PACKAGE_NAME=fwbuilder \
-            -D CPACK_PACKAGE_FILE_NAME=fwbuilder-6.0.2-debian13-arm64 \
+            -D CPACK_PACKAGE_FILE_NAME=fwbuilder-6.0.3-debian13-arm64 \
             -D CPACK_DEBIAN_PACKAGE_MAINTAINER="Firewall Builder contributors" \
             -D CPACK_DEBIAN_PACKAGE_SHLIBDEPS=ON \
             -D CPACK_DEBIAN_PACKAGE_ARCHITECTURE=arm64
-          deb=fwbuilder-6.0.2-debian13-arm64.deb
+          deb=fwbuilder-6.0.3-debian13-arm64.deb
           test -s "$deb"
           test "$(dpkg-deb -f "$deb" Architecture)" = arm64
           dpkg-deb -f "$deb" Depends | tee /tmp/fwbuilder-depends
@@ -79,7 +79,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fwbuilder-debian13-qt6-arm64
-          path: build-debian13-qt6-arm64/fwbuilder-6.0.2-debian13-arm64.deb
+          path: build-debian13-qt6-arm64/fwbuilder-6.0.3-debian13-arm64.deb
           if-no-files-found: error
 
   install-test:
@@ -101,7 +101,7 @@ jobs:
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             file binutils
           test "$(dpkg --print-architecture)" = arm64
-          deb=packages/fwbuilder-6.0.2-debian13-arm64.deb
+          deb=packages/fwbuilder-6.0.3-debian13-arm64.deb
           test "$(dpkg-deb -f "$deb" Architecture)" = arm64
           dpkg-deb -f "$deb" Depends
           DEBIAN_FRONTEND=noninteractive apt-get install -y "./$deb"

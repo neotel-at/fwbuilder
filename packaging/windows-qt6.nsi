@@ -11,7 +11,7 @@ Unicode true
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\FWBuilder6-${ARCH}"
 !define STARTMENU_DIR "Firewall Builder 6 (${ARCH})"
 Name "Firewall Builder 6 (${ARCH})"
-OutFile "fwbuilder-6.0.2-win-${ARCH}-setup.exe"
+OutFile "fwbuilder-6.0.3-win-${ARCH}-setup.exe"
 InstallDir "$PROGRAMFILES64\Firewall Builder 6 (${ARCH})"
 InstallDirRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\FWBuilder6-${ARCH}" "InstallLocation"
 RequestExecutionLevel admin
@@ -42,7 +42,7 @@ Section "Firewall Builder" SecMain
   File /r "${STAGE}\*.*"
   WriteUninstaller "$INSTDIR\uninstall.exe"
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayName" "Firewall Builder 6 (${ARCH})"
-  WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion" "6.0.2"
+  WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion" "6.0.3"
   WriteRegStr HKLM "${UNINST_KEY}" "Publisher" "Firewall Builder"
   WriteRegStr HKLM "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\fwbuilder.exe"

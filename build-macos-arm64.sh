@@ -274,8 +274,8 @@ rm -rf "$DMGROOT"
 mkdir -p "$DMGROOT"
 ditto "$RELEASE_APP" "$DMGROOT/fwbuilder.app"
 ln -s /Applications "$DMGROOT/Applications"
-DMG="$RELEASE/FirewallBuilder-6.0.2-qt${QT_VERSION}-arm64.dmg"
-hdiutil create -volname 'Firewall Builder 6.0.2' -srcfolder "$DMGROOT" \
+DMG="$RELEASE/FirewallBuilder-6.0.3-qt${QT_VERSION}-arm64.dmg"
+hdiutil create -volname 'Firewall Builder 6.0.3' -srcfolder "$DMGROOT" \
   -format UDZO -ov "$DMG"
 info "DMG ready: $DMG"
 echo 'NOTE: Ad-hoc signing is not Developer ID signing/notarization.'
