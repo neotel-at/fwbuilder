@@ -46,7 +46,7 @@ jobs:
           cd build-debian13-qt6
           cpack -G DEB \
             -D CPACK_PACKAGE_NAME=fwbuilder \
-            -D CPACK_PACKAGE_FILE_NAME=fwbuilder-6.0.0-rc1-debian13-amd64 \
+            -D CPACK_PACKAGE_FILE_NAME=fwbuilder-6.0.1-debian13-amd64 \
             -D CPACK_DEBIAN_PACKAGE_MAINTAINER="Firewall Builder contributors" \
             -D CPACK_DEBIAN_PACKAGE_SHLIBDEPS=ON \
             -D CPACK_DEBIAN_PACKAGE_ARCHITECTURE=amd64
