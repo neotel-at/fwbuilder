@@ -36,13 +36,13 @@ jobs:
       - name: Verify dependencies and install on clean Ubuntu 26.04
         run: |
           set -eux
-          deb=fwbuilder-6.0.0-ubuntu26.04-arm64.deb
+          deb=fwbuilder-6.0.1-ubuntu26.04-arm64.deb
           test "$(dpkg-deb -f "$deb" Architecture)" = arm64
           dpkg-deb -f "$deb" Depends
           docker run --rm --platform linux/arm64 \
             -v "$PWD:/packages:ro" ubuntu:26.04 bash -euxc '
               apt-get update
-              apt-get install -y /packages/fwbuilder-6.0.0-ubuntu26.04-arm64.deb
+              apt-get install -y /packages/fwbuilder-6.0.1-ubuntu26.04-arm64.deb
               dpkg --print-architecture | grep -qx arm64
               ldd /usr/bin/fwbuilder | tee /tmp/fwb-ldd
               ! grep -q "not found" /tmp/fwb-ldd
@@ -50,5 +50,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: fwbuilder-ubuntu26.04-arm64
-          path: fwbuilder-6.0.0-ubuntu26.04-arm64.deb
+          path: fwbuilder-6.0.1-ubuntu26.04-arm64.deb
           if-no-files-found: error
