@@ -89,9 +89,12 @@ jobs:
             Copy-Item -LiteralPath $dll.FullName -Destination (Join-Path $release $dll.Name) -Force
             Write-Host "Bundled vcpkg runtime: $($dll.Name)"
           }
-          if (!(Test-Path (Join-Path $release 'z.dll'))) {
-            throw "z.dll missing from staged release (check vcpkg zlib package: $vcpkgBin)"
+          $zlibNames = @('z.dll', 'libz.dll')
+          $bundledZlib = @($zlibNames | Where-Object { Test-Path (Join-Path $release $_) })
+          if ($bundledZlib.Count -eq 0) {
+            throw "Neither z.dll nor libz.dll found in staged release (check vcpkg zlib package: $vcpkgBin)"
           }
+          Write-Host "Bundled zlib runtime: $($bundledZlib -join ', ')"
           # Reject wrong-architecture PE images before uploading installers.
           $expectedMachine = if ('${{ matrix.arch }}' -eq 'arm64') { 0xAA64 } else { 0x8664 }
           $images = @(Get-ChildItem -LiteralPath $release -Recurse -File | Where-Object { $_.Extension -in @('.exe', '.dll') })
