@@ -4,13 +4,13 @@ set(pix_srcs
 add_executable(fwb_pix ${pix_srcs})
 
 IF (UseQt6)
-    target_link_libraries(fwb_pix common fwbcisco compilerdriver fwcompiler fwbuilder xml2 pthread m xslt z Qt6::Core Qt6::Widgets)
+    target_link_libraries(fwb_pix common fwbcisco compilerdriver fwcompiler fwbuilder LibXml2::LibXml2 LibXslt::LibXslt ZLIB::ZLIB Qt6::Core Qt6::Widgets)
 ELSE()
-    target_link_libraries(fwb_pix common fwbcisco compilerdriver fwcompiler fwbuilder xml2 pthread m xslt z Qt5::Core Qt5::Widgets)
+    target_link_libraries(fwb_pix common fwbcisco compilerdriver fwcompiler fwbuilder LibXml2::LibXml2 LibXslt::LibXslt ZLIB::ZLIB Qt5::Core Qt5::Widgets)
 ENDIF()
 
 IF (WIN32)
-  target_link_libraries(fwb_pix lzma iconv ws2_32)
+  target_link_libraries(fwb_pix LibLZMA::LibLZMA Iconv::Iconv ws2_32)
 ENDIF()
 
 IF (UNIX)
