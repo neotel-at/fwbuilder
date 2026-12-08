@@ -41,6 +41,13 @@
 #include <QLibraryInfo>
 #include <QtDebug>
 
+#if defined(Q_OS_MACOS) && QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QProxyStyle>
+#include <QStyleFactory>
+#include <QStyleOption>
+#include <memory>
+#endif
+
 #include "FWBApplication.h"
 #include "FWBSettings.h"
 #include "RCS.h"
@@ -77,6 +84,47 @@ extern void ssh_wrapper(int argc, char *argv[]);
 using namespace libfwbuilder;
 using namespace std;
 
+#if defined(Q_OS_MACOS) && QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+namespace {
+// Qt's native macOS style can fail to paint item-view check indicators.
+// Keep the native style for everything else, including standalone checkboxes.
+class MacItemCheckStyle : public QProxyStyle
+{
+public:
+    MacItemCheckStyle(QStyle *nativeStyle, QStyle *fusionStyle)
+        : QProxyStyle(nativeStyle), fusion(fusionStyle) {}
+
+    void drawPrimitive(PrimitiveElement element, const QStyleOption *option,
+                       QPainter *painter, const QWidget *widget = nullptr) const override
+    {
+        if (element == PE_IndicatorItemViewItemCheck && option && fusion)
+        {
+            fusion->drawPrimitive(element, option, painter, widget);
+            return;
+        }
+        QProxyStyle::drawPrimitive(element, option, painter, widget);
+    }
+
+private:
+    std::unique_ptr<QStyle> fusion;
+};
+
+void installMacItemCheckStyle()
+{
+    const QString name = QApplication::style()->objectName();
+    // Respect explicit alternative styles (e.g. -style Fusion).
+    if (name.compare("macintosh", Qt::CaseInsensitive) != 0 &&
+        name.compare("macos", Qt::CaseInsensitive) != 0)
+        return;
+
+    std::unique_ptr<QStyle> native(QStyleFactory::create(name));
+    std::unique_ptr<QStyle> fusion(QStyleFactory::create("Fusion"));
+    if (native && fusion)
+        QApplication::setStyle(new MacItemCheckStyle(native.release(), fusion.release()));
+}
+}
+#endif
+
 static QString filename;
 static QString print_output_file_name;
 bool auto_load_from_rcs_head_revision = false;
@@ -111,6 +159,9 @@ int main( int argc, char *argv[] )
  
     Q_INIT_RESOURCE(MainRes);
     app = new FWBApplication( argc, argv );
+#if defined(Q_OS_MACOS) && QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    installMacItemCheckStyle();
+#endif
     app->setOrganizationName(QLatin1String("NetCitadel"));
     app->setApplicationName(QLatin1String("Firewall Builder"));
 
