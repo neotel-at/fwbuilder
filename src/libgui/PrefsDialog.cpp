@@ -159,8 +159,10 @@ PrefsDialog::PrefsDialog(QWidget *parent) : QDialog(parent)
             tr("Export saved preferences? Unsaved dialog changes are not included."))
             != QMessageBox::Yes) return;
         QString path = QFileDialog::getSaveFileName(this, tr("Export Preferences"),
-            QDir::home().filePath("fwbuilder-preferences.ini"), tr("INI files (*.ini)"));
+            QDir::home().filePath("fwbuilder-preferences.ini"), tr("INI files (*.ini)"),
+            nullptr, QFileDialog::DontUseNativeDialog);
         if (path.isEmpty()) return;
+        if (!path.endsWith(".ini", Qt::CaseInsensitive)) path += ".ini";
         QTemporaryFile temp;
         if (!temp.open()) {
             QMessageBox::warning(this, tr("Export Preferences"), tr("Cannot create temporary file."));
@@ -188,11 +190,12 @@ PrefsDialog::PrefsDialog(QWidget *parent) : QDialog(parent)
             QMessageBox::warning(this, tr("Export Preferences"), tr("Cannot write preferences file."));
             return;
         }
-        QMessageBox::information(this, tr("Export Preferences"), tr("Saved preferences exported."));
+        QMessageBox::information(this, tr("Export Preferences"), tr("Saved preferences exported to:\n%1").arg(QDir::toNativeSeparators(path)));
     });
     connect(importButton, &QPushButton::clicked, this, [this]() {
         const QString path = QFileDialog::getOpenFileName(this, tr("Import Preferences"),
-            QDir::homePath(), tr("INI files (*.ini)"));
+            QDir::homePath(), tr("INI files (*.ini)"),
+            nullptr, QFileDialog::DontUseNativeDialog);
         if (path.isEmpty()) return;
         QSettings in(path, QSettings::IniFormat);
         if (in.value("format").toString() != "FirewallBuilderPreferences"
