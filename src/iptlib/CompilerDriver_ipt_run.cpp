@@ -173,7 +173,7 @@ QString CompilerDriver_ipt::run(const std::string &cluster_id,
             epilog_done = true;
         }
 
-        string os_variant = Constants::getDistro();
+        string os_variant = "Unknown";
 
 /* minimal sanity checking */
         if (os_family == "ipcop")
@@ -522,13 +522,8 @@ QString CompilerDriver_ipt::run(const std::string &cluster_id,
         Configlet script_constants(fw, "linux24", "constants");
         script_skeleton.setVariable("constants", script_constants.expand());
 
-        /*
-         * print definitions for variables IPTABLES, IP, LOGGER. Some
-         * day we may add a choice of os_variant in the GUI. Right now
-         * paths are either default for a given os_variant, or custom
-         * strings entered by user in the GUI and stored in firewall
-         * options.
-         */
+        // Use the target OS resource defaults unless the firewall object
+        // specifies its own tool paths.
         script_skeleton.setVariable("tools",
                                     oscnf->printPathForAllTools(os_variant).c_str());
         script_skeleton.setVariable("shell_functions",
