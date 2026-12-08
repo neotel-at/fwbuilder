@@ -36,6 +36,12 @@
 
 #include "PrefsDialog.h"
 #include "FWBSettings.h"
+#include "FWBSettings_config.h"
+#include <QGridLayout>
+#include <QHBoxLayout>
+#include <QTemporaryFile>
+#include <QSaveFile>
+#include <QFile>
 #include "FWWindow.h"
 #include "ProjectPanel.h"
 #include "RuleSetView.h"
@@ -88,6 +94,38 @@
 
 using namespace std;
 
+namespace {
+QString portablePrefix()
+{
+    QString p = QStringLiteral(SETTINGS_PATH_PREFIX);
+    while (p.startsWith('/')) p.remove(0, 1);
+    return p + '/';
+}
+bool portablePreference(const QString &k)
+{
+    static const QStringList keys = {
+        "UI/objTooltips", "UI/AdvancedTooltips", "UI/customTemplatesEnabled",
+        "UI/ShowDeletedObjects", "UI/ShowObjectsAttributesInTree",
+        "UI/IconWithText", "UI/ClipComment", "UI/CheckUpdates", "UI/NoStartTip",
+        "Environment/autoSaveFile", "Environment/autoSaveFilePeriod",
+        "DataFile/compression", "RCS/emptyLog", "Diff/AutoCompile",
+        "Diff/displayUnmodifiedRules", "Objects/DNSName/useCompileTimeForNewObjects",
+        "Objects/DNSName/useNameForDNSRecord", "Objects/AddressTable/useCompileTimeForNewObjects",
+        "Objects/Interface/autoconfigureInterfaces", "Objects/PolicyRule/defaultLoggingState",
+        "Objects/PolicyRule/defaultStateful", "Objects/PolicyRule/defaultAction",
+        "Objects/PolicyRule/defaultDirection", "Objects/PolicyRule/defaultSource",
+        "Objects/PolicyRule/defaultDestination", "Objects/PolicyRule/defaultService",
+        "Objects/PolicyRule/defaultInterface", "UI/Icons/ShowIconsInRules",
+        "UI/Icons/ShowDirectionTextInRules", "UI/Icons/IconsInRulesSize",
+        "UI/Fonts/RulesFont", "UI/Fonts/TreeFont", "UI/Fonts/UiFont",
+        "UI/Fonts/CompilerOutputFont"
+    };
+    return keys.contains(k) || k.startsWith("ColorLabels/color_")
+        || k.startsWith("ColorLabels/text_") || k.startsWith("Diff/color_")
+        || k.startsWith("TargetStatus/");
+}
+}
+
 void PrefsDialog::setButtonColor(QPushButton *btn,const QString &colorCode)
 {
     QPixmap pm(40,14);
@@ -106,6 +144,97 @@ PrefsDialog::PrefsDialog(QWidget *parent) : QDialog(parent)
 {
     m_dialog = new Ui::prefsDialog_q;
     m_dialog->setupUi(this);
+
+    QHBoxLayout *transfer = new QHBoxLayout;
+    QPushButton *exportButton = new QPushButton(tr("Export Preferences..."), this);
+    QPushButton *importButton = new QPushButton(tr("Import Preferences..."), this);
+    exportButton->setAutoDefault(false);
+    importButton->setAutoDefault(false);
+    transfer->addWidget(exportButton);
+    transfer->addWidget(importButton);
+    transfer->addStretch();
+    m_dialog->prefs_gridLayout->addLayout(transfer, 2, 0);
+    connect(exportButton, &QPushButton::clicked, this, [this]() {
+        if (QMessageBox::question(this, tr("Export Preferences"),
+            tr("Export saved preferences? Unsaved dialog changes are not included."))
+            != QMessageBox::Yes) return;
+        QString path = QFileDialog::getSaveFileName(this, tr("Export Preferences"),
+            QDir::home().filePath("fwbuilder-preferences.ini"), tr("INI files (*.ini)"));
+        if (path.isEmpty()) return;
+        QTemporaryFile temp;
+        if (!temp.open()) {
+            QMessageBox::warning(this, tr("Export Preferences"), tr("Cannot create temporary file."));
+            return;
+        }
+        temp.close();
+        QSettings out(temp.fileName(), QSettings::IniFormat);
+        out.setValue("format", "FirewallBuilderPreferences");
+        out.setValue("version", 1);
+        const QString prefix = portablePrefix();
+        for (const QString &key : st->allKeys())
+            if (key.startsWith(prefix) && portablePreference(key.mid(prefix.size())))
+                out.setValue("preferences/" + key.mid(prefix.size()), st->value(key));
+        out.sync();
+        QFile source(temp.fileName());
+        QSaveFile destination(path);
+        if (out.status() != QSettings::NoError || !source.open(QIODevice::ReadOnly)
+            || !destination.open(QIODevice::WriteOnly)) {
+            QMessageBox::warning(this, tr("Export Preferences"), tr("Cannot write preferences file."));
+            return;
+        }
+        const QByteArray data = source.readAll();
+        if (source.error() != QFileDevice::NoError || destination.write(data) != data.size()
+            || !destination.commit()) {
+            QMessageBox::warning(this, tr("Export Preferences"), tr("Cannot write preferences file."));
+            return;
+        }
+        QMessageBox::information(this, tr("Export Preferences"), tr("Saved preferences exported."));
+    });
+    connect(importButton, &QPushButton::clicked, this, [this]() {
+        const QString path = QFileDialog::getOpenFileName(this, tr("Import Preferences"),
+            QDir::homePath(), tr("INI files (*.ini)"));
+        if (path.isEmpty()) return;
+        QSettings in(path, QSettings::IniFormat);
+        if (in.value("format").toString() != "FirewallBuilderPreferences"
+            || in.value("version").toInt() != 1 || in.status() != QSettings::NoError) {
+            QMessageBox::warning(this, tr("Import Preferences"), tr("Invalid or unsupported preferences file."));
+            return;
+        }
+        in.beginGroup("preferences");
+        QMap<QString, QVariant> values;
+        for (const QString &key : in.allKeys())
+            if (portablePreference(key)) values.insert(key, in.value(key));
+        if (in.status() != QSettings::NoError || values.isEmpty()) {
+            QMessageBox::warning(this, tr("Import Preferences"), tr("No readable portable preferences found."));
+            return;
+        }
+        if (QMessageBox::question(this, tr("Import Preferences"),
+            tr("Replace matching saved preferences and discard unsaved dialog changes? "
+               "Machine-specific settings are retained."))
+            != QMessageBox::Yes) return;
+        const QString prefix = portablePrefix();
+        for (auto it = values.cbegin(); it != values.cend(); ++it)
+            st->setValue(prefix + it.key(), it.value());
+        st->sync();
+        if (st->status() != QSettings::NoError) {
+            QMessageBox::warning(this, tr("Import Preferences"), tr("Could not save all imported preferences."));
+            QDialog::reject();
+            return;
+        }
+        mw->setupAutoSave();
+        mw->showDeletedObjects(st->getBool("UI/ShowDeletedObjects"));
+        mw->updateTreeFont();
+        mw->setupGlobalToolbar();
+        ProjectPanel *pp = mw->activeProject();
+        if (pp) {
+            pp->m_panel->om->setAttributesColumnEnabled(st->getBool("UI/ShowObjectsAttributesInTree"));
+            if (pp->getCurrentRuleSetView()) pp->getCurrentRuleSetView()->updateAll();
+        }
+        QMessageBox::information(this, tr("Import Preferences"),
+            tr("Preferences imported. Reopen Preferences to review them. "
+               "Restart Firewall Builder if any display settings have not updated."));
+        QDialog::accept();
+    });
 
     m_dialog->tabWidget->setCurrentIndex(0);
 
