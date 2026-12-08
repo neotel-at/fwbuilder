@@ -33,7 +33,7 @@ Description: Firewall Builder Qt 6 GUI and firewall compilers
 EOF
 cat > "$stage/DEBIAN/control" <<'EOF'
 Package: fwbuilder
-Version: 6.0.1
+Version: 6.0.2
 Section: net
 Priority: optional
 Architecture: arm64
@@ -58,5 +58,5 @@ if grep -Eq '(^|, )libxml2 [(]' /tmp/fwb-deps; then
   exit 1
 fi
 printf 'Depends: %s\n' "$(cat /tmp/fwb-deps)" >> "$stage/DEBIAN/control"
-dpkg-deb --build "$stage" /workspace/fwbuilder-6.0.1-ubuntu26.04-arm64.deb
-dpkg-deb -f /workspace/fwbuilder-6.0.1-ubuntu26.04-arm64.deb Depends
+dpkg-deb --build "$stage" /workspace/fwbuilder-6.0.2-ubuntu26.04-arm64.deb
+dpkg-deb -f /workspace/fwbuilder-6.0.2-ubuntu26.04-arm64.deb Depends

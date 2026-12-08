@@ -1,25 +1,25 @@
-# Building Firewall Builder 6.0.1
+# Building Firewall Builder 6.0.2
 
-All supported Qt 6 builds use the common source tree on `master`. For reproducible release builds, check out tag `6.0.1`. The web-go project is not part of this build matrix.
+All supported Qt 6 builds use the common source tree on `master`. For reproducible release builds, check out the corresponding release tag when published. The web-go project is not part of this build matrix.
 
 ## Supported platforms
 
 | Target | Build environment | Package |
 | --- | --- | --- |
-| Debian 13 AMD64 | Debian trixie container, x86-64 | fwbuilder-6.0.1-debian13-amd64.deb |
-| Debian 13 ARM64 | Debian trixie container, native ARM64 | fwbuilder-6.0.1-debian13-arm64.deb |
-| Ubuntu 24.04 ARM64 | Native Ubuntu 24.04 ARM64 | fwbuilder-6.0.1-ubuntu24.04-arm64.deb |
-| Ubuntu 26.04 ARM64 | Ubuntu 26.04 ARM64 container, Qt 6.10.x | fwbuilder-6.0.1-ubuntu26.04-arm64.deb |
+| Debian 13 AMD64 | Debian trixie container, x86-64 | fwbuilder-6.0.2-debian13-amd64.deb |
+| Debian 13 ARM64 | Debian trixie container, native ARM64 | fwbuilder-6.0.2-debian13-arm64.deb |
+| Ubuntu 24.04 ARM64 | Native Ubuntu 24.04 ARM64 | fwbuilder-6.0.2-ubuntu24.04-arm64.deb |
+| Ubuntu 26.04 ARM64 | Ubuntu 26.04 ARM64 container, Qt 6.10.x | fwbuilder-6.0.2-ubuntu26.04-arm64.deb |
 | Windows AMD64 | Visual Studio 2022, Qt 6.8.3, x64-windows | ZIP and NSIS installer |
 | Windows ARM64 | Visual Studio 2022, Qt 6.8.3 cross-compiled ARM64, arm64-windows | ZIP and NSIS installer |
-| macOS ARM64 | Apple Silicon, native Homebrew Qt 6 | FirewallBuilder-6.0.1-qt6-arm64.dmg |
+| macOS ARM64 | Apple Silicon, native Homebrew Qt 6 | FirewallBuilder-6.0.2-qt6-arm64.dmg |
 
 ## Get the source
 
 ```bash
 git clone https://github.com/neotel-at/fwbuilder.git
 cd fwbuilder
-git switch --detach 6.0.1
+git switch master
 # Alternatively: git switch master
 ```
 
@@ -63,7 +63,7 @@ cmake --build build-debian13 --parallel 2
 cd build-debian13
 cpack -G DEB \
   -D CPACK_PACKAGE_NAME=fwbuilder \
-  -D CPACK_PACKAGE_FILE_NAME="fwbuilder-6.0.1-debian13-${ARCH}" \
+  -D CPACK_PACKAGE_FILE_NAME="fwbuilder-6.0.2-debian13-${ARCH}" \
   -D CPACK_DEBIAN_PACKAGE_MAINTAINER="Firewall Builder contributors" \
   -D CPACK_DEBIAN_PACKAGE_SHLIBDEPS=ON \
   -D CPACK_DEBIAN_PACKAGE_ARCHITECTURE="$ARCH"
@@ -145,7 +145,7 @@ Use a fresh build directory when changing architecture. These local commands are
 - Verify all staged EXE/DLL PE machine types before packaging.
 - NSIS produces the installer using [windows-qt6.nsi](../packaging/windows-qt6.nsi).
 
-Artifacts: fwbuilder-6.0.1-win-amd64.zip, fwbuilder-6.0.1-win-amd64-setup.exe, fwbuilder-6.0.1-win-arm64.zip and fwbuilder-6.0.1-win-arm64-setup.exe.
+Artifacts: fwbuilder-6.0.2-win-amd64.zip, fwbuilder-6.0.2-win-amd64-setup.exe, fwbuilder-6.0.2-win-arm64.zip and fwbuilder-6.0.2-win-arm64-setup.exe.
 
 ## macOS ARM64 (local)
 
@@ -159,7 +159,7 @@ xcode-select --install # only if not already installed
 Output:
 
 ```text
-build-arm64-qt6/release/FirewallBuilder-6.0.1-qt6-arm64.dmg
+build-arm64-qt6/release/FirewallBuilder-6.0.2-qt6-arm64.dmg
 ```
 
 Other script modes: --configure-only, --build, --install. The script locates macdeployqt, bundles Qt and transitive dylib dependencies (including Brotli), and signs the application ad hoc. Ad-hoc signing is not Developer ID signing or notarization. Test the DMG on a separate Apple Silicon Mac without Homebrew dependencies before public distribution.
