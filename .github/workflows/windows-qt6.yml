@@ -113,7 +113,7 @@ jobs:
             }
           }
           Write-Host "Verified $($images.Count) PE files for architecture ${{ matrix.arch }}"
-          Compress-Archive -Path "$release/*" -DestinationPath "fwbuilder-6.0-win-${{ matrix.arch }}.zip"
+          Compress-Archive -Path "$release/*" -DestinationPath "fwbuilder-6.0.1-win-${{ matrix.arch }}.zip"
       - name: Build NSIS installer
         shell: pwsh
         run: |
@@ -124,13 +124,13 @@ jobs:
           $release = (Resolve-Path build-win/release).Path
           & $makensis "/DARCH=${{ matrix.arch }}" "/DSTAGE=$release" "packaging/windows-qt6.nsi"
           if ($LASTEXITCODE -ne 0) { throw 'NSIS packaging failed' }
-          $setup = Get-ChildItem -Path . -Recurse -File -Filter "fwbuilder-6.0-win-${{ matrix.arch }}-setup.exe" | Select-Object -First 1
+          $setup = Get-ChildItem -Path . -Recurse -File -Filter "fwbuilder-6.0.1-win-${{ matrix.arch }}-setup.exe" | Select-Object -First 1
           if (!$setup) { throw 'NSIS installer missing' }
           Copy-Item $setup.FullName -Destination (Join-Path (Get-Location) $setup.Name) -Force
       - uses: actions/upload-artifact@v4
         with:
-          name: fwbuilder-6.0-win-${{ matrix.arch }}
+          name: fwbuilder-6.0.1-win-${{ matrix.arch }}
           path: |
-            fwbuilder-6.0-win-${{ matrix.arch }}.zip
-            fwbuilder-6.0-win-${{ matrix.arch }}-setup.exe
+            fwbuilder-6.0.1-win-${{ matrix.arch }}.zip
+            fwbuilder-6.0.1-win-${{ matrix.arch }}-setup.exe
           if-no-files-found: error
